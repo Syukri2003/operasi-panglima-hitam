@@ -215,6 +215,22 @@
     .grid2,.grid3,.cardbt,.mapgrid{grid-template-columns:1fr}
     .radar{width:min(32vh,260px)}
   }
+
+  /* Halaman Utama · menu misi (storyboard) */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:11px;row-gap:2px;
+        align-items:center;text-align:left;padding:14px 15px;border-radius:13px;border:1px solid var(--line);
+        background:linear-gradient(160deg,rgba(11,38,55,.92),rgba(4,16,28,.82));color:var(--ink);
+        cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  .tile:hover,.tile:focus-visible{transform:translateY(-2px);border-color:rgba(251,191,36,.6);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+  .tile-num{grid-row:1/3;display:grid;place-items:center;min-width:34px;padding:9px 7px;border-radius:9px;
+        font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em;color:#04141f;
+        background:linear-gradient(180deg,var(--gold2),var(--gold))}
+  .tile b{font-size:14.5px;line-height:1.2}
+  .tile small{color:var(--dim);font-size:11.5px;line-height:1.35}
+  .home-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  @media (max-width:1080px){.tiles{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:780px){.tiles{grid-template-columns:repeat(2,1fr)}}
 </style>
 <style>
   /* ───── ZON: header · content · footer (mobile first) ───── */
@@ -364,6 +380,28 @@
 <span class="tag">Bahasa Melayu</span><span class="tag">Tingkatan 2</span>
 <span class="tag">2 Bakawali</span><span class="tag">30 minit</span><span class="tag">2 Skuadron</span><span class="tag">Model Konstruktivisme</span><span class="tag">Kata nafi</span>
 </div></footer></section>
+<section class="slide" data-phase="menu">
+<header class="shead"><div class="eyebrow">HALAMAN UTAMA · MENU MISI</div><h1 style="margin:8px 0 0;font-size:clamp(30px,4.4vw,58px)">Operasi <span class="gold">Panglima Hitam</span></h1><div class="rule"></div>
+<p style="max-width:56ch">Misi penguasaan kata nafi · lapan perhentian, satu pelayaran.</p></header>
+<div class="sbody" style="display:grid;grid-template-columns:1fr;align-content:start;justify-items:stretch;gap:12px;margin-top:6px">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<button class="play" onclick="show(1)">▶ MULA MISI</button>
+<button class="play ghost" onclick="show(slides.length-1)">Ringkasan</button>
+<div class="home-meta">
+<span class="tag">Bahasa Melayu T2</span><span class="tag">Tema: Kerjaya ke Mercu Impian</span><span class="tag">Tajuk: Kesiagaan KD Panglima Hitam</span>
+</div>
+</div>
+<div class="tiles">
+<button class="tile" onclick="show(2)"><span class="tile-num">02</span><b>Radar Lingkaran PASKAL</b><small>Set Induksi · 2 minit · cari kata tersembunyi</small></button>
+<button class="tile" onclick="show(4)"><span class="tile-num">03</span><b>Taklimat PASKAL</b><small>Video · galeri · info ringkas</small></button>
+<button class="tile" onclick="show(9)"><span class="tile-num">04</span><b>Objektif Misi</b><small>Kenal pasti · analisis kesalahan</small></button>
+<button class="tile" onclick="show(10)"><span class="tile-num">05</span><b>Pembahagian Skuadron</b><small>Alfa atau Bravo</small></button>
+<button class="tile" onclick="show(11)"><span class="tile-num">06</span><b>Misi 1 · Kesan Kata Nafi</b><small>Teks artikel · papan taktikal</small></button>
+<button class="tile" onclick="show(16)"><span class="tile-num">07</span><b>Misi 2 · Analisis Kata Nafi</b><small>BETUL / SALAH · justifikasi</small></button>
+<button class="tile" onclick="show(19)"><span class="tile-num">08</span><b>Pelayaran Kata Nafi</b><small>Permainan digital · 3 soalan setiap skuadron</small></button>
+<button class="tile" onclick="show(21)"><span class="tile-num">09</span><b>Rumusan &amp; Ganjaran</b><small>Bukan → FN/FSN · Tidak → FK/FA</small></button>
+</div>
+</div><footer class="sfoot">Menu misi · 01 Halaman Utama → 09 Rumusan &amp; ganjaran · klik kad untuk terus ke bahagian itu</footer></section>
 <section class="slide" data-phase="induksi"><header class="shead"><div class="eyebrow">SET INDUKSI · 2 MINIT</div><h2 style="margin:8px 0 0">Radar Lingkaran PASKAL</h2><div class="rule"></div></header><div class="sbody">
 <div class="grid2" style="align-items:start;gap:22px">
 <div>
@@ -705,7 +743,7 @@
 <div class="fn">tidak berundur · tidak bergelora</div></div>
 </div>
 <div>
-<h3 style="margin-bottom:8px">Sebelum bersurai</h3>
+<div class="tag" style="border-color:rgba(251,191,36,.55);color:var(--gold2);margin-bottom:8px">🏆 MISI SELESAI</div><h3 style="margin-bottom:8px">Sebelum bersurai</h3>
 <ul class="clean">
 <li>1 perkara baharu yang saya pelajari.</li>
 <li>1 soalan yang masih saya ragu.</li>
@@ -736,6 +774,7 @@
 <script>
 const PHASES = {
   pra:      {label:'TAKLIMAT MISI',            secs:0},
+  menu:     {label:'HALAMAN UTAMA',           secs:0},
   induksi:  {label:'SET INDUKSI',              secs:120},
   fasa1:    {label:'FASA 1 · MEMBERITAHU',     secs:240},
   transisi: {label:'TRANSISI',                 secs:120},
@@ -794,7 +833,7 @@ function startClock(){
   tick = setInterval(()=>{
     const cfg = PHASES[phase] || {secs:0};
     if (cfg.secs && remain > 0) remain--;
-    if (totalLeft > 0 && phase !== 'pra' && phase !== 'tamat') totalLeft--;
+    if (totalLeft > 0 && !['pra','tamat','menu'].includes(phase)) totalLeft--;
     paint();
   }, 1000);
 }
