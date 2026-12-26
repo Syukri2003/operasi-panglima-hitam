@@ -31,7 +31,7 @@ const tabIcon = (name, size = 19) => `<svg class="ti" viewBox="0 0 24 24" width=
 
 /* kad pratonton di muka hadapan — disusun ikut aliran RPH */
 const PCARDS = [
-  { to:'induksi',  kicker:'Set Induksi · 2 minit',  title:'Misi Penyamaran',           img:'assets/komando.jpg',            alt:'Watak komando PASKAL berberet ungu memberi tabik hormat' },
+  { to:'induksi',  kicker:'Set Induksi · 2 minit',  title:'Misi Penyamaran',           img:'assets/hero-kadet.jpg',         alt:'Empat kadet PASKAL berberet ungu memberi tabik hormat di dek kapal' },
   { to:'tangkap',  kicker:'Fasa 2 · 6 minit',       title:'Operasi Tangkap Pesalah Bahasa', img:'assets/lembaran-tangkap.jpg', alt:'Lembaran Operasi Tangkap Pesalah Bahasa' },
   { to:'lesen',    kicker:'Fasa 3 · 7 minit',       title:'Lesen Komando',              img:'assets/kad-lesen-komando.jpg',  alt:'Kad Lesen Komando dua muka' },
   { to:'pelayaran',kicker:'Fasa 4 · 6 minit',       title:'Pelayaran Kata Nafi',        img:'assets/pelayaran-kata-nafi.jpg', alt:'Skrin pembuka permainan Pelayaran Kata Nafi' },
@@ -111,6 +111,24 @@ const studentName = i => (S.names[i] || '').trim() || `Murid ${i + 1}`;
 const squadOf = i => i < 3 ? 'Alfa' : 'Bravo';
 
 let toastTimer;
+function burst(target) {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = target && target.getBoundingClientRect ? target.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const host = document.createElement('div');
+  host.className = 'burst';
+  host.setAttribute('aria-hidden', 'true');
+  const cols = ['#ffd21e', '#22a3e6', '#10b489', '#7c4dff', '#ff6fa5', '#ffffff'];
+  for (let i = 0; i < 26; i++) {
+    const sp = document.createElement('i');
+    const ang = (Math.PI * 2 * i) / 26 + Math.random() * 0.4;
+    const d = 70 + Math.random() * 110;
+    sp.style.cssText = `left:${cx}px;top:${cy}px;background:${cols[i % cols.length]};--dx:${(Math.cos(ang) * d).toFixed(0)}px;--dy:${(Math.sin(ang) * d - 30).toFixed(0)}px;--rot:${Math.round(Math.random() * 720 - 360)}deg`;
+    host.appendChild(sp);
+  }
+  document.body.appendChild(host);
+  setTimeout(() => host.remove(), 1100);
+}
 function toast(msg) {
   const t = $('#toast');
   t.textContent = msg;
@@ -788,9 +806,10 @@ function viewPenutup() {
               <li>Kata nafi yang tepat menjadikan maksud ayat jelas dan gramatis.</li>
             </ul></div>` : `<p class="tiny muted" style="margin-top:12px">Murid menjawab secara lisan. Rumusan hanya dibuka selepas murid menjawab.</p>`}
         </div>
-        <div class="panel mint">
+        <div class="panel mint has-mascot">
           <p class="eyebrow">Penghargaan · 1 minit</p>
           <p class="small" style="margin:0">Hargai kerjasama Skuadron Alfa dan Bravo, kemudian tayangkan video penutup.</p>
+          <img class="mascot-sticker" src="assets/maskot-paskal.png" alt="Maskot kadet PASKAL memberi tabik hormat">
         </div>
       </div>
       <div class="stack">
@@ -840,13 +859,15 @@ function viewTamat() {
   const best = S.scores.alfa === S.scores.bravo ? 'Seri!' : (S.scores.alfa > S.scores.bravo ? 'Skuadron Alfa' : 'Skuadron Bravo');
   return `<div class="screen">
     <div class="finale">
+      <div class="finale-bg" aria-hidden="true"></div>
       <div class="confetti" aria-hidden="true">${confetti}</div>
-      <div>
+      <div class="finale-in">
+        <img class="finale-mascot" src="assets/maskot-paskal.png" alt="Maskot kadet PASKAL">
         <span class="badge">${ico('flag', 14)} Misi selesai</span>
         <h1>OPERASI SELESAI</h1>
         <p style="margin:10px 0 4px">Syabas, Skuadron Alfa dan Bravo!</p>
         <p style="font-family:var(--head);color:var(--sun);margin:0 0 18px">Bahasa Tepat, Misi Hebat!</p>
-        <p class="small" style="opacity:.75">Markah pelayaran · Alfa ${S.scores.alfa} · Bravo ${S.scores.bravo} (${best})</p>
+        <p class="small" style="opacity:.94">Markah pelayaran · Alfa ${S.scores.alfa} · Bravo ${S.scores.bravo} (${best})</p>
         <div class="btn-row" style="justify-content:center;margin-top:22px">
           <button class="btn" data-act="replay">Ulang video penutup</button>
           <button class="btn ghost" data-act="go" data-to="home" style="background:rgba(255,255,255,.92)">Muka hadapan</button>
@@ -1045,7 +1066,7 @@ document.addEventListener('click', e => {
   }
   if (act === 'guess') {
     S.guess = el.dataset.guess;
-    if (S.guess === 'PASKAL') { save(); render(); toast('Betul! Pasukan Khas Laut (PASKAL).'); }
+    if (S.guess === 'PASKAL') { burst(el); save(); render(); toast('Betul! Pasukan Khas Laut (PASKAL).'); }
     else { render(); toast('Belum tepat. Cuba lagi.'); }
     return;
   }
@@ -1059,7 +1080,7 @@ document.addEventListener('click', e => {
   if (act === 'judge') {
     const ok = el.dataset.ok === '1';
     const team = S.q % 2 === 0 ? 'alfa' : 'bravo';
-    if (ok) S.scores[team]++;
+    if (ok) { S.scores[team]++; burst(el); }
     toast(ok ? `TEPAT · +1 markah ${team === 'alfa' ? 'Alfa' : 'Bravo'}` : 'TIDAK TEPAT · tiada markah');
     S.q = Math.min(SAIL.length, S.q + 1);
     save(); render();
