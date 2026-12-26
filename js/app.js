@@ -111,7 +111,7 @@ const SLIDES = [
           <p><i></i>Alfa dan Bravo menjawab secara bergilir.</p>
           <p><i></i>Sebut kata nafi dan jenis frasa.</p>
         </article>
-        <button class="btn-slide wide-btn" type="button" data-act="g" data-g="sail">Buka permainan</button>
+        <button class="btn-slide wide-btn" type="button" data-act="g" data-g="pelayaran">Buka permainan</button>
       </div>
       <figure class="frame splash-img"><img src="assets/pelayaran-kata-nafi.jpg" alt="Skrin pembuka permainan Pelayaran Kata Nafi"></figure>
     </div>` },
@@ -418,11 +418,13 @@ async function toggleFull() {
    Lesen Komando, Pelayaran Kata Nafi
    ========================================================= */
 const GAMES = [
-  { id: 'dress',   label: 'Siapa Saya? (Dress-Up)' },
-  { id: 'tangkap', label: 'Tangkap Pesalah (3 kes)' },
-  { id: 'lesen',   label: 'Lesen Komando (4 item)' },
-  { id: 'sail',    label: 'Pelayaran Kata Nafi (4 pos)' },
+  { id: 'dress',     label: 'Siapa Saya? (Dress-Up)' },
+  { id: 'tangkap',   label: 'Tangkap Pesalah (3 kes)' },
+  { id: 'lesen',     label: 'Lesen Komando (4 item)' },
+  { id: 'pelayaran', label: 'Pelayaran Kata Nafi (permainan penuh)' },
+  { id: 'sail',      label: 'Pelayaran — versi ringkas' },
 ];
+const PELAYARAN_URL = 'https://syukri2003.github.io/Pelayaran-Kata-Nafi-/';
 
 const CLUES = [
   { k: 'Beret',    note: 'Beret berlencana — dikenakan oleh anggota pasukan khas.' },
@@ -523,11 +525,29 @@ function gameHtml(id) {
   if (id === 'tangkap') return gameTangkap();
   if (id === 'lesen') return gameLesen();
   if (id === 'sail') return gameSail();
+  if (id === 'pelayaran') return pelayaranHtml();
   return '';
+}
+function sbHtml(alfa, bravo) {
+  return `<span class="scoreboard"><span class="sb alfa">Alfa <b>${alfa}</b></span><span class="sb bravo">Bravo <b>${bravo}</b></span></span>`;
+}
+function pelayaranHtml() {
+  return `<div class="game game-embed">
+    <header class="game-head">
+      <div><p class="eyebrow">Pelayaran Kata Nafi · Fasa Penilaian</p><h3>Permainan penuh — Misi Pembetulan Ayat</h3></div>
+      <span class="tag">Pilih skuadron dalam permainan</span>
+    </header>
+    <iframe class="game-frame" title="Permainan Pelayaran Kata Nafi" src="${PELAYARAN_URL}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <footer class="game-foot">
+      <a class="gbtn ghost" href="${PELAYARAN_URL}" target="_blank" rel="noopener">Buka tab baharu ↗</a>
+      <button class="gbtn ghost" type="button" data-act="g" data-g="sail">Versi ringkas (luar talian)</button>
+      <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
+    </footer>
+  </div>`;
 }
 function refreshGame() {
   const box = $('.modal-box'), b = $('#modalBody');
-  if (!b || !b.querySelector('.game')) return;
+  if (!b || !b.querySelector('.game') || !gameHtml(S.game)) return;
   const st = box ? box.scrollTop : 0;
   b.innerHTML = gameHtml(S.game);
   if (box) box.scrollTop = st;
@@ -582,18 +602,21 @@ function gameDress() {
 
 function gameTangkap() {
   const t = S.act.tangkap;
-  const score = CASES.reduce((n, c, i) => n + (t.pick[i] === c.ok ? 1 : 0), 0);
+  const team = i => (i % 2 === 0 ? 'Alfa' : 'Bravo');
+  const sc = { alfa: 0, bravo: 0 };
+  CASES.forEach((c, i) => { if (t.pick[i] === c.ok) sc[i % 2 ? 'bravo' : 'alfa']++; });
+  const score = sc.alfa + sc.bravo;
   const answered = t.pick.filter(Boolean).length;
   return `<div class="game game-tangkap">
     <header class="game-head">
-      <div><p class="eyebrow">Operasi Tangkap Pesalah Bahasa · Fasa 2</p><h3>Pilih ayat yang salah — 3 kes</h3></div>
-      <span class="tag">${score}/3 tepat</span>
+      <div><p class="eyebrow">Operasi Tangkap Pesalah Bahasa · Fasa 2 · Kerja Kumpulan 1</p><h3>Bincang dalam skuadron — pilih ayat yang salah</h3></div>
+      ${sbHtml(sc.alfa, sc.bravo)}
     </header>
     <div class="case-grid">
       ${CASES.map((c, i) => {
         const p = t.pick[i], settled = p === c.ok;
         return `<article class="gcase${settled ? ' good' : (p ? ' bad' : '')}">
-          <h4>Kes 0${i + 1}</h4>
+          <h4>Kes 0${i + 1} <span class="turn-tag ${i % 2 ? 'bravo' : 'alfa'}">Giliran ${team(i)}</span></h4>
           ${['a', 'b'].map(k => {
             const v = k.toUpperCase(), cls = p === v ? (settled ? ' ok' : ' no') : '';
             return `<button type="button" class="opt${cls}" data-act="g-case" data-i="${i}" data-v="${v}"${settled ? ' disabled' : ''}><b>${v}</b> ${c[k]}</button>`;
@@ -604,7 +627,7 @@ function gameTangkap() {
         </article>`;
       }).join('')}
     </div>
-    ${answered === 3 ? `<p class="game-done">Selesai: <b>${score}/3</b> — ${score >= 2 ? 'sasaran 2/3 tercapai ✓' : 'sasaran 2/3 belum tercapai'}</p>` : ''}
+    ${answered === 3 ? `<p class="game-done">Selesai: <b>${score}/3</b> — Alfa ${sc.alfa}/2 · Bravo ${sc.bravo}/1 — ${score >= 2 ? 'sasaran 2/3 tercapai ✓' : 'sasaran 2/3 belum tercapai'}</p>` : ''}
     <footer class="game-foot">
       <button class="gbtn ghost" type="button" data-act="g-reset" data-g="tangkap">Ulang</button>
       <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
@@ -614,17 +637,21 @@ function gameTangkap() {
 
 function gameLesen() {
   const l = S.act.lesen;
-  const score = LICENSE.reduce((n, it, i) => n + (l.pick[i] === it.fix ? 1 : 0), 0);
+  const team = i => (i % 2 === 0 ? 'Alfa' : 'Bravo');
+  const sc = { alfa: 0, bravo: 0 };
+  LICENSE.forEach((it, i) => { if (l.pick[i] === it.fix) sc[i % 2 ? 'bravo' : 'alfa']++; });
+  const score = sc.alfa + sc.bravo;
   const answered = l.pick.filter(Boolean).length;
   return `<div class="game game-lesen">
     <header class="game-head">
-      <div><p class="eyebrow">Operasi Lesen Komando · Fasa 3</p><h3>Gantikan kata nafi yang salah — 4 item</h3></div>
-      <span class="tag">${score}/4 tepat</span>
+      <div><p class="eyebrow">Operasi Lesen Komando · Fasa 3 · Kerja Kumpulan 2</p><h3>Bincang dalam skuadron — gantikan kata nafi</h3></div>
+      ${sbHtml(sc.alfa, sc.bravo)}
     </header>
     <div class="lens-grid">
       ${LICENSE.map((it, i) => {
         const p = l.pick[i], settled = p === it.fix;
         return `<article class="litem${settled ? ' good' : (p ? ' bad' : '')}">
+          <p class="lturn"><span class="turn-tag ${i % 2 ? 'bravo' : 'alfa'}">Giliran ${team(i)}</span></p>
           <p class="lq"><b>${i + 1}.</b> ${it.s}</p>
           <div class="lbtns">
             ${['bukan', 'tidak'].map(v => `<button type="button" class="lbtn${p === v ? (settled ? ' ok' : ' no') : ''}" data-act="g-lesen" data-i="${i}" data-v="${v}"${settled ? ' disabled' : ''}>${v}</button>`).join('')}
@@ -635,7 +662,7 @@ function gameLesen() {
         </article>`;
       }).join('')}
     </div>
-    ${answered === 4 ? `<p class="game-done">Selesai: <b>${score}/4</b> — ${score >= 3 ? 'sasaran 3/4 tercapai ✓' : 'sasaran 3/4 belum tercapai'}</p>` : ''}
+    ${answered === 4 ? `<p class="game-done">Selesai: <b>${score}/4</b> — Alfa ${sc.alfa}/2 · Bravo ${sc.bravo}/2 — ${score >= 3 ? 'sasaran 3/4 tercapai ✓' : 'sasaran 3/4 belum tercapai'}</p>` : ''}
     <footer class="game-foot">
       <button class="gbtn ghost" type="button" data-act="g-reset" data-g="lesen">Ulang</button>
       <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
