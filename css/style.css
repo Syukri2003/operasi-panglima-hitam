@@ -87,7 +87,7 @@ img{max-width:100%;display:block}
 .s-pill{position:absolute;left:42px;top:181px;background:var(--yellow);color:var(--navy);
   font-family:var(--arial);font-weight:700;font-size:19px;letter-spacing:.02em;padding:8px 20px;border-radius:10px;
   box-shadow:0 2px 0 rgba(16,52,93,.16)}
-.s-body{position:absolute;left:42px;right:42px;top:177px;bottom:65px;padding-top:26px}
+.s-body{position:absolute;left:42px;right:42px;top:177px;bottom:26px;padding-top:26px}
 .s-foot{position:absolute;left:0;right:0;bottom:0;height:65px;background:#CCF3FC;border-top:4px solid var(--accent);
   display:flex;align-items:center;padding:0 42px;font-family:var(--arial);font-weight:700;font-size:14px;color:var(--navy)}
 .s-chips{display:flex;gap:9px}
@@ -126,7 +126,7 @@ img{max-width:100%;display:block}
 .ask{margin:0;max-width:404px;font-family:var(--arial);font-weight:700;font-size:32px;line-height:1.28}
 
 /* S6 */
-.goals{gap:24px;padding-top:18px}
+.goals{gap:24px;padding-top:0;align-items:center}
 .goal{width:586px;height:356px;background:#fff;border-radius:24px;padding:34px 36px;
   box-shadow:0 0 0 4px #D9F7FF,0 0 0 9px #97DCEF}
 .goal-num{margin:0 0 14px;font-family:var(--arial);font-weight:700;font-size:88px;line-height:1;color:var(--deep)}
