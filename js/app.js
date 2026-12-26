@@ -90,7 +90,7 @@ const SLIDES = [
     <div class="sp split-s11">
       <div class="col">
         <article class="bullets small">
-          <p><i></i>Jawab empat ayat secara individu.</p>
+          <p><i></i>Bincang empat ayat dalam skuadron.</p>
           <p><i></i>Tulis kata nafi pengganti.</p>
           <p><i></i>Beri alasan mengikut jenis frasa.</p>
         </article>
@@ -637,21 +637,17 @@ function gameTangkap() {
 
 function gameLesen() {
   const l = S.act.lesen;
-  const team = i => (i % 2 === 0 ? 'Alfa' : 'Bravo');
-  const sc = { alfa: 0, bravo: 0 };
-  LICENSE.forEach((it, i) => { if (l.pick[i] === it.fix) sc[i % 2 ? 'bravo' : 'alfa']++; });
-  const score = sc.alfa + sc.bravo;
+  const score = LICENSE.reduce((n, it, i) => n + (l.pick[i] === it.fix ? 1 : 0), 0);
   const answered = l.pick.filter(Boolean).length;
   return `<div class="game game-lesen">
     <header class="game-head">
       <div><p class="eyebrow">Operasi Lesen Komando · Fasa 3 · Kerja Kumpulan 2</p><h3>Bincang dalam skuadron — gantikan kata nafi</h3></div>
-      ${sbHtml(sc.alfa, sc.bravo)}
+      <span class="tag">Skuadron · ${score}/4 tepat</span>
     </header>
     <div class="lens-grid">
       ${LICENSE.map((it, i) => {
         const p = l.pick[i], settled = p === it.fix;
         return `<article class="litem${settled ? ' good' : (p ? ' bad' : '')}">
-          <p class="lturn"><span class="turn-tag ${i % 2 ? 'bravo' : 'alfa'}">Giliran ${team(i)}</span></p>
           <p class="lq"><b>${i + 1}.</b> ${it.s}</p>
           <div class="lbtns">
             ${['bukan', 'tidak'].map(v => `<button type="button" class="lbtn${p === v ? (settled ? ' ok' : ' no') : ''}" data-act="g-lesen" data-i="${i}" data-v="${v}"${settled ? ' disabled' : ''}>${v}</button>`).join('')}
@@ -662,7 +658,7 @@ function gameLesen() {
         </article>`;
       }).join('')}
     </div>
-    ${answered === 4 ? `<p class="game-done">Selesai: <b>${score}/4</b> — Alfa ${sc.alfa}/2 · Bravo ${sc.bravo}/2 — ${score >= 3 ? 'sasaran 3/4 tercapai ✓' : 'sasaran 3/4 belum tercapai'}</p>` : ''}
+    ${answered === 4 ? `<p class="game-done">Selesai: <b>${score}/4</b> — ${score >= 3 ? 'sasaran 3/4 tercapai ✓' : 'sasaran 3/4 belum tercapai'} <span class="done-note">Kedua-dua skuadron bincang dan catat pada kad masing-masing.</span></p>` : ''}
     <footer class="game-foot">
       <button class="gbtn ghost" type="button" data-act="g-reset" data-g="lesen">Ulang</button>
       <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
