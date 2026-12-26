@@ -329,6 +329,11 @@ function render() {
   document.body.classList.toggle('teacher', S.teacher);
   document.body.dataset.sec = sl.sec;
   stage.innerHTML = sl.splash ? viewSplash(sl) : viewSlide(sl);
+  $$('.slide figure img', stage).forEach(img => {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Paparan penuh: ' + (img.alt || 'gambar slaid'));
+  });
   $('#secTabs').innerHTML = tabsHtml();
   $('#teacher').setAttribute('aria-pressed', String(S.teacher));
   pagerState();
@@ -724,8 +729,47 @@ function burst(target) {
   setTimeout(() => host.remove(), 1100);
 }
 
+/* ---------- paparan penuh gambar (lightbox) ---------- */
+let lbPrev = null;
+function openLightbox(img) {
+  const lb = $('#lightbox'), big = $('#lbImg');
+  lbPrev = document.activeElement;
+  big.src = img.currentSrc || img.src;
+  big.alt = img.alt || '';
+  $('#lbCap').textContent = img.alt || '';
+  big.style.width = '';
+  lb.classList.remove('zoom');
+  lb.classList.add('on');
+  lb.setAttribute('aria-hidden', 'false');
+  $('#lbClose').focus();
+}
+function closeLightbox() {
+  const lb = $('#lightbox');
+  if (!lb.classList.contains('on')) return;
+  lb.classList.remove('on', 'zoom');
+  $('#lbImg').style.width = '';
+  $('#lbImg').removeAttribute('src');
+  lb.setAttribute('aria-hidden', 'true');
+  if (lbPrev && lbPrev.focus) lbPrev.focus({ preventScroll: true });
+  lbPrev = null;
+}
+function lbZoomToggle() {
+  const lb = $('#lightbox'), big = $('#lbImg');
+  if (!lb.classList.contains('on')) return;
+  const z = lb.classList.toggle('zoom');
+  big.style.width = z ? `${Math.round((big.naturalWidth || 1400) * 1.8)}px` : '';
+  const st = $('#lbStage'); if (st) st.scrollTo(0, 0);
+}
+$('#lightbox').addEventListener('click', e => {
+  if (e.target.closest('.lb-close')) { closeLightbox(); return; }
+  if (e.target.closest('#lbImg')) { lbZoomToggle(); return; }
+  if (e.target.id === 'lightbox' || e.target.id === 'lbStage') closeLightbox();
+});
+
 /* ---------- tindakan ---------- */
 document.addEventListener('click', e => {
+  const zoomable = e.target.closest ? e.target.closest('.slide figure img') : null;
+  if (zoomable && !zoomable.closest('.locked')) { openLightbox(zoomable); return; }
   const dot = e.target.closest('#dots i');
   if (dot) { closeDrawer(); go(+dot.dataset.i); return; }
   const el = e.target.closest('[data-act]');
@@ -841,6 +885,14 @@ document.addEventListener('change', e => {
 /* ---------- papan kekunci ---------- */
 document.addEventListener('keydown', e => {
   if (e.target instanceof Element && e.target.matches('input, textarea, select')) return;
+  if ($('#lightbox').classList.contains('on')) {
+    if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+    else if (['+', '=', '-', '_', '0'].includes(e.key)) { e.preventDefault(); lbZoomToggle(); }
+    return;
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.matches('.slide figure img')) {
+    e.preventDefault(); openLightbox(e.target); return;
+  }
   const k = e.key.toLowerCase();
   if (e.key === 'ArrowRight') { e.preventDefault(); go(S.i + 1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); go(S.i - 1); }
