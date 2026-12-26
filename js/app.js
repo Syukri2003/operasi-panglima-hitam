@@ -180,15 +180,10 @@ function viewSplash(sl) {
       <img src="assets/misi-penyamaran.jpg" alt="Siluet anggota komando di laut pada waktu senja — siapa saya?">
       <span class="sp-q" aria-hidden="true">?</span>
     </figure>
-    <footer class="s-foot splash-foot">
-      <span class="s-foot-brand">BAHASA MELAYU TINGKATAN 2</span>
-      <span class="sp-min">SET INDUKSI&nbsp;&nbsp;&nbsp;2 MINIT</span>
-    </footer>
   </section></div>`;
 }
 
 function viewSlide(sl) {
-  const chips = sl.chip === undefined ? '' : `<span class="s-chips">${CHIPS.map((n, k) => `<i class="${k + 1 === sl.chip ? 'on' : ''}">${n}</i>`).join('')}</span>`;
   return `<div class="slide-wrap"><section class="slide" style="--accent:${sl.accent}">
     <header class="s-top">
       <div class="s-labels"><span class="s-sec">${sl.secLabel}</span><span class="s-brand">OPERASI PANGLIMA HITAM</span></div>
@@ -199,11 +194,6 @@ function viewSlide(sl) {
       ${sl.pill ? `<span class="s-pill">${sl.pill}</span>` : ''}
     </header>
     <div class="s-body">${sl.body ? sl.body() : ''}</div>
-    <footer class="s-foot">
-      ${chips}
-      <span class="s-foot-brand">BAHASA MELAYU TINGKATAN 2</span>
-      <span class="s-page">${sl.page || ''}</span>
-    </footer>
   </section></div>`;
 }
 
