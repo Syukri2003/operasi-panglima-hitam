@@ -492,3 +492,6 @@ img{max-width:100%;display:block}
   .lb-hint{font-size:10.5px}
   .lightbox img{max-height:calc(100dvh - 140px)}
 }
+
+/* klip menegak (video kriteria PASKAL 9:16) */
+.modal-box video.clip-portrait{width:auto;height:min(78vh,760px);aspect-ratio:9/16;max-width:92vw;margin:0 auto}
