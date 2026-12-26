@@ -495,3 +495,19 @@ img{max-width:100%;display:block}
 
 /* klip menegak (video kriteria PASKAL 9:16) */
 .modal-box video.clip-portrait{width:auto;height:min(78vh,760px);aspect-ratio:9/16;max-width:92vw;margin:0 auto}
+
+/* permainan penuh dalam modal (iframe) + giliran skuadron */
+.game-embed{width:min(1100px,90vw)}
+.modal-box iframe.game-frame{display:block;width:min(1040px,88vw,calc((94vh - 215px) * 16 / 9));aspect-ratio:16/9;height:auto;border:0;border-radius:16px;background:#0b2238;
+  box-shadow:0 0 0 4px #D9F7FF,0 0 0 9px #97DCEF}
+.turn-tag{display:inline-block;padding:2px 9px;border-radius:999px;font-family:var(--arial);font-size:11px;font-weight:700;
+  letter-spacing:.02em;text-transform:none;vertical-align:middle}
+.turn-tag.alfa{background:#E7F8FF;color:#0d5a86;border:1px solid #BFE9F8}
+.turn-tag.bravo{background:#FFF3D9;color:#8a5a00;border:1px solid #FFE0A0}
+.lturn{margin:0}
+
+/* padatkan modal Tangkap Pesalah supaya muat tanpa gulung (1440×810) */
+.game-tangkap .gcase{padding:9px 14px;gap:5px}
+.game-tangkap .opt{padding:8px 11px}
+.game-tangkap .game-done{margin-top:10px;padding:8px 12px}
+.game-tangkap .gcase h4{margin-bottom:2px}
