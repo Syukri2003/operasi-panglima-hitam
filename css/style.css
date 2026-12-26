@@ -617,12 +617,31 @@ body.teacher .judge.teacher-only{display:flex!important}
   .panel{padding:clamp(12px,1.5vw,16px)}
 }
 @media (max-height:740px) and (min-width:1081px){
-  .chrome-top{padding:5px 22px 4px}
-  .tabs-row{padding-bottom:6px}
-  .hero{min-height:200px}
-  .dress-stage svg{height:min(50vh,420px)}
-  .screen-title{font-size:clamp(20px,2.2vw,28px)}
-  .pager{padding:6px 10px}
+  .chrome-top{padding:4px 22px 3px}
+  .emblem{width:34px;height:34px}
+  .emblem svg{width:28px;height:28px}
+  .tabs-row{padding-bottom:4px}
+  .tab{padding:5px 9px;font-size:12.5px}
+  #stage{padding:8px 22px 10px}
+  .screen{gap:8px}
+  .screen-sub{font-size:12px}
+  .hero{min-height:190px}
+  .hero-copy{padding:10px 20px;gap:3px}
+  .dress-stage svg{height:min(38vh,300px)}
+  .screen-title{font-size:clamp(19px,2.1vw,27px)}
+  .pager{padding:5px 10px}
+  .reflect{gap:7px}
+  .reflect .q{padding:6px 10px}
+  .reflect .q p{font-size:13.5px}
+  .reflect .q .n{width:24px;height:24px;font-size:12px}
+  .quote{font-size:clamp(16px,1.9vw,22px)}
+  .score{padding:6px 10px}
+  .pcards{gap:10px}
+  .stack{gap:9px}
+  .btn.sm{padding:6px 13px}
+  .closing-video{max-width:580px}
+  .gear-btn{padding:6px 8px;font-size:12px}
+  .gear-list{gap:6px}
 }
 @media print{
   .chrome,.drawer,.bg,.pager,.scrim,.toast,.btn,.orig>summary,.footer-note{display:none!important}
