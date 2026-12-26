@@ -387,11 +387,11 @@ function videoHtml(kind) {
       <video controls playsinline preload="metadata" poster="assets/syabas-skuadron.jpg" src="assets/video-penutup.mp4" ${S.muted ? 'muted' : ''}></video>
       <p class="tiny muted" style="margin:10px 0 0">Jika video tidak dapat dimainkan, sampaikan penghargaan secara lisan.</p>`;
   }
-  return `<h3 class="modal-title">Video kriteria pemilihan PASKAL (petikan 0–60 saat)</h3>
-    <iframe title="Video kriteria pemilihan PASKAL" src="https://www.youtube-nocookie.com/embed/n5Jple82NQ4?start=0&end=60&rel=0&modestbranding=1${S.muted ? '&mute=1' : ''}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  return `<h3 class="modal-title">Video kriteria kerjaya PASKAL (2 minit)</h3>
+    <video class="clip-portrait" controls playsinline preload="metadata" poster="assets/kriteria-paskal.jpg" src="assets/video-kriteria.mp4" aria-label="Video kriteria kerjaya PASKAL" ${S.muted ? 'muted' : ''}></video>
     <div class="modal-foot">
-      <a class="btn ghost sm" href="https://drive.google.com/file/d/1fe_P-Prs1Q2MSzd0UuQ3s7mDVCLNRwsW/view?usp=drive_link" target="_blank" rel="noopener">Buka video di Google Drive ↗</a>
-      <span class="tiny muted">Perlu internet. Jika video tidak dimainkan di sini, buka pautan Drive.</span>
+      <a class="btn ghost sm" href="https://drive.google.com/file/d/1fe_P-Prs1Q2MSzd0UuQ3s7mDVCLNRwsW/view?usp=drive_link" target="_blank" rel="noopener">Buka versi asal di Google Drive ↗</a>
+      <span class="tiny muted">Video dimainkan terus dari laman (tidak perlu internet).</span>
     </div>`;
 }
 
