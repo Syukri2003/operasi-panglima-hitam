@@ -653,3 +653,102 @@ body.teacher .judge.teacher-only{display:flex!important}
   .orig[open]>summary{display:none}
   .orig:not([open]){display:none}
 }
+
+/* ==========================================================
+   ANIMASI — untuk murid lebih berminat (dihormati jika
+   pengguna mahu kurangkan gerakan)
+   ========================================================== */
+@keyframes floaty{0%,100%{transform:translateY(2px)}50%{transform:translateY(-6px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes kenburns{0%{transform:scale(1.02) translate3d(0,0,0)}100%{transform:scale(1.08) translate3d(-1.2%,-1%,0)}}
+@keyframes wiggle{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes ctaPulse{0%{box-shadow:0 5px 0 var(--yellow-2),0 0 0 0 rgba(255,210,30,.55)}70%{box-shadow:0 5px 0 var(--yellow-2),0 0 0 16px rgba(255,210,30,0)}100%{box-shadow:0 5px 0 var(--yellow-2),0 0 0 0 rgba(255,210,30,0)}}
+@keyframes tabPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+@keyframes barShine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 rgba(107,63,208,.45)}50%{box-shadow:0 0 0 5px rgba(107,63,208,0)}}
+@keyframes runPulse{0%,100%{box-shadow:0 0 0 0 rgba(16,180,137,.35)}50%{box-shadow:0 0 0 6px rgba(16,180,137,0)}}
+@keyframes sunGlow{0%,100%{opacity:.4}50%{opacity:.62}}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes sheen{0%,62%{left:-60%}88%,100%{left:130%}}
+@keyframes dashmove{to{stroke-dashoffset:-8.4}}
+@keyframes portBounce{0%,100%{transform:scale(1.18) translateY(0)}50%{transform:scale(1.18) translateY(-4px)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.7)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes cardShake{0%,100%{transform:none}25%{transform:translateY(-2px) rotate(-.6deg)}60%{transform:translateY(1px) rotate(.4deg)}}
+@keyframes burstFly{0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 130px)) rotate(var(--rot)) scale(.7)}}
+
+@media (prefers-reduced-motion: no-preference){
+  .bg .sun{animation:sunGlow 9s ease-in-out infinite}
+  .emblem svg{animation:sway 6s ease-in-out infinite;transform-origin:50% 60%}
+  .brand:hover .emblem svg{animation-duration:1.2s}
+  .hero-art{animation:kenburns 26s ease-in-out infinite alternate}
+  .hero-word{animation:wiggle 5s ease-in-out infinite}
+  .hero-big{animation:popIn .7s cubic-bezier(.2,1.5,.4,1) both}
+  .hero-cta{animation:ctaPulse 2.6s ease-out infinite}
+  .pcards .pcard{animation:cardIn .55s both}
+  .pcards .pcard:nth-child(1){animation-delay:.05s}
+  .pcards .pcard:nth-child(2){animation-delay:.13s}
+  .pcards .pcard:nth-child(3){animation-delay:.21s}
+  .pcards .pcard:nth-child(4){animation-delay:.29s}
+  .tab.on{animation:tabPop .28s ease-out}
+  .pg-btn.next{animation:nudge 2.8s ease-in-out infinite}
+  .prog-bar i{background:linear-gradient(90deg,#34d17b,#12b489,#7ef0bd,#12b489);background-size:200% 100%;animation:barShine 3.2s linear infinite}
+  .dots i.on{animation:dotPulse 1.7s ease-in-out infinite}
+  .timer-chip.run{animation:runPulse 1.6s ease-in-out infinite}
+  .dress-stage svg{animation:floaty 5.6s ease-in-out infinite}
+  .dress-stage .gear.pop{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
+  .gear-btn:hover:not([disabled]) .g-ico{transform:rotate(-8deg) scale(1.08)}
+  .gear-btn .g-ico{transition:transform .2s}
+  .gear-btn.done .tick{display:inline-block;animation:popIn .35s both}
+  .guess button.ok{animation:popIn .4s cubic-bezier(.2,1.6,.4,1)}
+  .case.stamped{animation:cardShake .45s ease-out}
+  .license::after{content:"";position:absolute;top:-20%;left:-60%;width:38%;height:140%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);
+    transform:skewX(-18deg);animation:sheen 7.5s ease-in-out infinite;pointer-events:none}
+  .map-route path{animation:dashmove 2.6s linear infinite}
+  .port.active{animation:portBounce 1.9s ease-in-out infinite}
+  .finale .badge{animation:popIn .5s both}
+  .finale h1{animation:popIn .7s .1s cubic-bezier(.2,1.5,.4,1) both}
+  .orig[open] .plate img{animation:cardIn .35s ease-out}
+  .kicker{transition:transform .2s}
+  .kicker:hover{transform:translateX(2px)}
+  .btn:active,.pg-btn:active,.mini-btn:active,.chip-btn:active,.guess button:active{transform:scale(.96)}
+}
+
+/* letupan konfeti kecil (JS) */
+.burst{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.burst i{position:fixed;width:9px;height:13px;border-radius:2px;display:block;
+  transform:translate(-50%,-50%);animation:burstFly .95s cubic-bezier(.2,.8,.3,1) forwards}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .burst{display:none}
+}
+
+
+/* ---------- maskot & latar gambar yang dijana ---------- */
+.has-mascot{position:relative;padding-right:106px}
+.mascot-sticker{
+  position:absolute;right:10px;bottom:6px;width:88px;height:auto;pointer-events:none;
+  filter:drop-shadow(0 8px 10px rgba(14,42,71,.26));transform:rotate(-4deg);
+}
+.finale{isolation:isolate}
+.finale-bg{
+  position:absolute;inset:0;z-index:-2;background:url("../assets/hero-kadet.jpg") center 28%/cover no-repeat;
+  opacity:.42;filter:saturate(1.1)
+}
+.finale::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(160deg,rgba(10,32,74,.82),rgba(16,52,110,.72) 55%,rgba(9,48,86,.86));
+}
+.finale-in{position:relative;display:flex;flex-direction:column;align-items:center}
+.finale-mascot{width:clamp(90px,9.5vw,138px);height:auto;margin-bottom:16px;filter:drop-shadow(0 0 18px rgba(255,255,255,.28)) drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+@media (prefers-reduced-motion: no-preference){
+  .mascot-sticker{animation:floaty 4.6s ease-in-out infinite}
+  .finale-mascot{animation:popIn .6s cubic-bezier(.2,1.6,.4,1) both, floaty 5s 0.6s ease-in-out infinite}
+}
+@media (max-height:740px) and (min-width:1081px){
+  .has-mascot{padding-right:84px}
+  .mascot-sticker{width:76px}
+  .finale-mascot{width:84px}
+}
