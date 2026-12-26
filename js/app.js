@@ -31,6 +31,10 @@ const SLIDES = [
       <div class="s2-txt">
         <p class="big-word">PASUKAN KHAS<br>LAUT</p>
         <p class="ask">Kelengkapan mana yang membantu kamu meneka?</p>
+        <div class="clues" role="group" aria-label="Pilih kelengkapan untuk lihat petunjuk">
+          ${CLUES.map((c, k) => `<button type="button" class="clue-btn${S.clue === k ? ' on' : ''}" data-act="clue" data-k="${k}" aria-pressed="${S.clue === k}">${c.k}</button>`).join('')}
+        </div>
+        <p class="clue-note" aria-live="polite">${S.clue >= 0 ? CLUES[S.clue].note : 'Tekan satu kelengkapan untuk lihat petunjuknya.'}</p>
       </div>
     </div>` },
   { id:'video-kriteria', sec:'fasa1', secLabel:'FASA 1', badge:'02', title:'Video kriteria pemilihan PASKAL',
@@ -74,6 +78,7 @@ const SLIDES = [
           <p><i></i>Terangkan pilihan apabila ditanya.</p>
         </article>
         <span class="pill-note">Sasaran 2 daripada 3 kes</span>
+        <button class="btn-slide act-btn" type="button" data-act="g" data-g="tangkap">Mula Tangkap Pesalah</button>
       </div>
       <figure class="frame doc-s9"><img src="assets/lembaran-tangkap.jpg" alt="Lembaran Operasi Tangkap Pesalah Bahasa"></figure>
     </div>` },
@@ -90,6 +95,7 @@ const SLIDES = [
           <p><i></i>Beri alasan mengikut jenis frasa.</p>
         </article>
         <p class="minit-row"><span>4 minit menjawab</span><span>Sasaran 3/4</span></p>
+        <button class="btn-slide act-btn" type="button" data-act="g" data-g="lesen">Mula Lesen Komando</button>
       </div>
       <figure class="frame lesen"><img src="assets/kad-lesen-komando.jpg" alt="Kad Lesen Komando dua muka"></figure>
     </div>` },
@@ -105,7 +111,7 @@ const SLIDES = [
           <p><i></i>Alfa dan Bravo menjawab secara bergilir.</p>
           <p><i></i>Sebut kata nafi dan jenis frasa.</p>
         </article>
-        <button class="btn-slide wide-btn" type="button" data-act="link" data-href="https://syukri2003.github.io/Pelayaran-Kata-Nafi-/">Buka permainan</button>
+        <button class="btn-slide wide-btn" type="button" data-act="g" data-g="sail">Buka permainan</button>
       </div>
       <figure class="frame splash-img"><img src="assets/pelayaran-kata-nafi.jpg" alt="Skrin pembuka permainan Pelayaran Kata Nafi"></figure>
     </div>` },
@@ -127,6 +133,13 @@ const blank = () => ({
   names:['Daniel','Alif','Danish','Fatin','Hafizah','Ummarul'],
   op1:[null,null,null,null,null,null],
   op2:[0,1,2,3,4,5].map(() => [false,false,false,false]),
+  clue:-1, game:null,
+  act:{
+    dress:{ done:[], guess:null },
+    tangkap:{ pick:[null,null,null] },
+    lesen:{ pick:[null,null,null,null] },
+    sail:{ q:0, pick:null, ans:[], alfa:0, bravo:0 },
+  },
 });
 let S = blank();
 try {
@@ -161,7 +174,7 @@ function viewSplash(sl) {
     <div class="sp-left">
       <h1 class="sp-title">Siapa<br>Saya?</h1>
       <p class="sp-sub">Sedia untuk meneka?<br>Lihat petunjuk satu demi satu.</p>
-      <button class="btn-slide sp-btn" type="button" data-act="link" data-href="https://syukri2003.github.io/paskal-dress-up/">Buka permainan Siapa Saya</button>
+      <button class="btn-slide sp-btn" type="button" data-act="g" data-g="dress">Buka permainan Siapa Saya</button>
     </div>
     <figure class="sp-frame">
       <img src="assets/misi-penyamaran.jpg" alt="Siluet anggota komando di laut pada waktu senja — siapa saya?">
@@ -249,6 +262,12 @@ function drawer() {
       <button class="chip" type="button" data-act="timer">${timer.running ? 'Jeda' : 'Mula'}</button>
       <button class="chip" type="button" data-act="timer-add">+1 min</button>
       <button class="chip" type="button" data-act="timer-reset">Set semula</button>
+    </div>
+  </section>
+  <section>
+    <h3>Aktiviti web</h3>
+    <div class="drawer-grid">
+      ${GAMES.map(g => `<button type="button" data-act="g" data-g="${g.id}">${g.label}</button>`).join('')}
     </div>
   </section>
   <section>
@@ -352,6 +371,7 @@ function openModal(html) {
   const v = $('#modalBody video'); if (v) v.muted = S.muted;
 }
 function closeModal() {
+  S.game = null;
   $('#modal').classList.remove('on');
   $('#modal').setAttribute('aria-hidden', 'true');
   const b = $('#modalBody'); if (b) b.innerHTML = '';
@@ -388,6 +408,322 @@ async function toggleFull() {
   } catch (e) { toast('Skrin penuh tidak tersedia dalam pelayar ini'); }
 }
 
+/* =========================================================
+   PERMAINAN WEB (modal): Siapa Saya (Dress-Up), Tangkap Pesalah,
+   Lesen Komando, Pelayaran Kata Nafi
+   ========================================================= */
+const GAMES = [
+  { id: 'dress',   label: 'Siapa Saya? (Dress-Up)' },
+  { id: 'tangkap', label: 'Tangkap Pesalah (3 kes)' },
+  { id: 'lesen',   label: 'Lesen Komando (4 item)' },
+  { id: 'sail',    label: 'Pelayaran Kata Nafi (4 pos)' },
+];
+
+const CLUES = [
+  { k: 'Beret',    note: 'Beret berlencana — dikenakan oleh anggota pasukan khas.' },
+  { k: 'Vest',     note: 'Vest berpoket peralatan — dipakai semasa operasi.' },
+  { k: 'Teropong', note: 'Teropong — membantu melihat dan memantau dari jauh.' },
+];
+
+const CHAR = `<svg viewBox="0 0 260 420" role="img" aria-label="Watak komando PASKAL">
+  <defs>
+    <pattern id="camo" width="48" height="36" patternUnits="userSpaceOnUse">
+      <rect width="48" height="36" fill="#536d88"/>
+      <path d="M0 0H18L25 12 12 20 0 14M32 20L48 10V36H23Z" fill="#243d56"/>
+      <path d="M27 0H48V8L35 13M0 27L12 22 20 36H0" fill="#91a9b9"/>
+    </pattern>
+    <g id="d-hat"><path d="M-57 10Q-66-34-8-42Q49-48 65-13L56 11Q0-1-57 10Z" fill="#263c56" stroke="#172b42" stroke-width="3"/><path d="M-55 10Q0-1 56 11" fill="none" stroke="#14283b" stroke-width="8"/><circle cx="35" cy="-15" r="10" fill="#e8c66a"/><path d="M35-22V-8M29-13Q35-4 41-13" stroke="#263c56" fill="none" stroke-width="2"/></g>
+    <g id="d-shirt"><path d="M-30-45L-63-33-84 25-59 36-45 6-43 64H43L45 6 59 36 84 25 63-33 30-45 0-25Z" fill="url(#camo)" stroke="#263c56" stroke-width="3"/><path d="M0-25V64M-30-45L-15-20 0-25 15-20 30-45" stroke="#243b53" stroke-width="3" fill="none"/></g>
+    <g id="d-pants"><path d="M-43-45H43L49 64H8L0-8-8 64H-49Z" fill="url(#camo)" stroke="#263c56" stroke-width="3"/><path d="M-43-34H43" stroke="#20374e" stroke-width="7"/></g>
+    <g id="d-vest"><path d="M-42-46L-20-49-12-27H12L20-49 42-46 49 52H-49Z" fill="#273b4d" stroke="#162b3b" stroke-width="3"/><path d="M-30-40V-12M30-40V-12" stroke="#9ba9ad" stroke-width="6"/><rect x="-28" y="-17" width="56" height="20" rx="5" fill="#526878"/><g fill="#526878" stroke="#182c3c" stroke-width="2"><rect x="-40" y="14" width="24" height="29" rx="4"/><rect x="-12" y="14" width="24" height="29" rx="4"/><rect x="16" y="14" width="24" height="29" rx="4"/></g></g>
+    <g id="d-boots" fill="#28333d" stroke="#17232d" stroke-width="3"><path d="M-46-36H-9V27H-63Q-69 13-46 7ZM9-36H46V7Q69 13 63 27H9Z"/><path d="M-40-25H-15M-40-15H-15M15-25H40M15-15H40" stroke="#8a9ba7"/></g>
+    <g id="d-scope"><g stroke="#fff" stroke-width="8" fill="#fff" paint-order="stroke"><rect x="-38" y="-25" width="28" height="60" rx="9"/><rect x="10" y="-25" width="28" height="60" rx="9"/><rect x="-17" y="-10" width="34" height="20" rx="4"/></g><path d="M-30-35Q0-65 30-35" fill="none" stroke="#5b6265" stroke-width="4"/><rect x="-17" y="-10" width="34" height="20" rx="4" fill="#283d4d"/><g fill="#354e60" stroke="#172c3b" stroke-width="3"><rect x="-38" y="-25" width="28" height="60" rx="9"/><rect x="10" y="-25" width="28" height="60" rx="9"/></g><ellipse cx="-24" cy="33" rx="13" ry="6" fill="#83c5df"/><ellipse cx="24" cy="33" rx="13" ry="6" fill="#83c5df"/></g>
+  </defs>
+  <ellipse cx="130" cy="400" rx="62" ry="9" fill="#0E2A47" opacity=".13"/>
+  <g stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke">
+    <path d="M87 268H173L178 378H139L130 303 121 378H82Z" fill="#758fa2"/>
+    <path d="M82 365H121V395H68Q62 383 82 378ZM139 365H178V378Q198 383 192 395H139Z" fill="#fafafa"/>
+    <path d="M89 169Q68 176 61 201L43 263Q39 277 51 281Q62 284 67 270L91 220M171 169Q192 176 199 201L217 263Q221 277 209 281Q198 284 193 270L169 220" fill="#eab28c"/>
+    <path d="M88 169L109 158H151L172 169 193 205 172 220 173 270H87L88 220 67 205Z" fill="#f5f0e6"/>
+    <rect x="114" y="139" width="32" height="34" rx="10" fill="#d99b76"/>
+    <ellipse cx="65" cy="105" rx="13" ry="20" fill="#eab28c"/>
+    <ellipse cx="195" cy="105" rx="13" ry="20" fill="#eab28c"/>
+    <path d="M65 86Q60 31 130 28Q200 31 195 86L190 123Q183 158 130 164Q77 158 70 123Z" fill="#f3c6a5"/>
+    <path d="M66 100Q45 43 88 25Q135 1 178 29Q207 46 195 100L181 68Q144 78 108 51Q99 76 77 79Z" fill="#3b302e"/>
+  </g>
+  <g fill="#49322e">
+    <path d="M85 86Q101 76 114 85L113 90Q100 85 86 91Z"/>
+    <path d="M146 85Q159 76 175 86L174 91Q160 85 147 90Z"/>
+    <ellipse cx="101" cy="105" rx="14" ry="12"/>
+    <ellipse cx="159" cy="105" rx="14" ry="12"/>
+  </g>
+  <g fill="white"><circle cx="105" cy="101" r="5"/><circle cx="163" cy="101" r="5"/></g>
+  <g fill="#e79b87" opacity=".6"><ellipse cx="84" cy="126" rx="11" ry="6"/><ellipse cx="176" cy="126" rx="11" ry="6"/></g>
+  <path d="M125 119Q130 124 135 119M117 137Q130 147 143 137" fill="none" stroke="#a65c50" stroke-width="3" stroke-linecap="round"/>
+  <g class="gear" data-gear="seluar"><use href="#d-pants" transform="translate(130 313)"/></g>
+  <g class="gear" data-gear="baju"><use href="#d-shirt" transform="translate(130 207)"/></g>
+  <g class="gear" data-gear="vest"><use href="#d-vest" transform="translate(130 211)"/></g>
+  <g class="gear" data-gear="kasut"><use href="#d-boots" transform="translate(130 369)"/></g>
+  <g class="gear" data-gear="beret"><use href="#d-hat" transform="translate(130 54) scale(1.12)"/></g>
+  <g class="gear" data-gear="teropong"><use href="#d-scope" transform="translate(130 230) scale(.66)"/></g>
+</svg>`;
+
+const shipSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M8 42h48l-6 10H14z" fill="#0E2A47"/>
+  <path d="M10 42h44l-4 6H14z" fill="#FFD600"/>
+  <rect x="26" y="24" width="12" height="16" rx="3" fill="#FFFFFF"/>
+  <rect x="28" y="27" width="8" height="5" rx="1.6" fill="#00B9F1"/>
+  <path d="M32 8v14" stroke="#0E2A47" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 10l14 6-14 6z" fill="#8B5CF6"/>
+</svg>`;
+
+const CASES = [
+  { a:'Anggota itu tidak seorang juruterbang.', b:'Dia tidak bertugas di lapangan terbang.', ok:'A', word:'tidak', why:'“seorang juruterbang” ialah frasa nama, jadi kata nafi yang betul ialah “bukan”.' },
+  { a:'Perwira itu bukan seorang pelancong.', b:'Perwira itu bukan gentar.', ok:'B', word:'bukan', why:'“gentar” ialah frasa adjektif, jadi kata nafi yang betul ialah “tidak”.' },
+  { a:'Peralatan itu tidak untuk pelancong.', b:'Peralatan itu tidak berat.', ok:'A', word:'tidak', why:'“untuk pelancong” ialah frasa sendi nama, jadi kata nafi yang betul ialah “bukan”.' },
+];
+
+const SAIL = [
+  { s:'Nakhoda itu <em>tidak</em> seorang jurutera.', fix:'bukan', why:'“seorang jurutera” ialah frasa nama (FN).', x:17, y:44, port:'Pulau Batu' },
+  { s:'Kasut keselamatan itu <em>tidak</em> untuk kegunaan pelawat.', fix:'bukan', why:'“untuk kegunaan pelawat” ialah frasa sendi nama (FSN).', x:37, y:70, port:'Selat Kabus' },
+  { s:'Juruteknik itu <em>bukan</em> memeriksa enjin kapal.', fix:'tidak', why:'“memeriksa enjin kapal” ialah frasa kerja (FK).', x:64, y:33, port:'Tanjung Karang' },
+  { s:'Laluan ke bengkel itu <em>bukan</em> licin.', fix:'tidak', why:'“licin” ialah frasa adjektif (FA).', x:84, y:68, port:'Jeti Lama' },
+];
+
+const LICENSE = [
+  { s:'Bot peronda itu <em>bukan</em> berlabuh di jeti.', fix:'tidak', why:'“berlabuh di jeti” ialah frasa kerja (FK).' },
+  { s:'Encik Amir <em>tidak</em> seorang penyelam.', fix:'bukan', why:'“seorang penyelam” ialah frasa nama (FN).' },
+  { s:'Bilik taklimat itu <em>bukan</em> luas.', fix:'tidak', why:'“luas” ialah frasa adjektif (FA).' },
+  { s:'Pingat itu <em>tidak</em> untuk orang awam.', fix:'bukan', why:'“untuk orang awam” ialah frasa sendi nama (FSN).' },
+];
+
+const DRESS = [
+  { k:'seluar',   label:'Seluar',     ref:'d-pants', tf:'translate(130 313)', hint:'Di manakah pakaian ini biasanya digunakan?' },
+  { k:'baju',     label:'Baju',       ref:'d-shirt', tf:'translate(130 207)', hint:'Apakah yang menarik tentang corak baju ini?' },
+  { k:'vest',     label:'Vest',       ref:'d-vest',  tf:'translate(130 211)', hint:'Apakah fungsi vest ini?' },
+  { k:'kasut',    label:'Kasut but',  ref:'d-boots', tf:'translate(130 369)', hint:'Mengapakah watak ini memakai kasut but?' },
+  { k:'beret',    label:'Beret',      ref:'d-hat',   tf:'translate(130 54) scale(1.12)', hint:'Apakah pekerjaan yang memakai beret ini?' },
+  { k:'teropong', label:'Teropong',   ref:'d-scope', tf:'translate(130 230) scale(.66)', hint:'Apakah kegunaan alat ini?' },
+];
+
+/* ---------- watak dress-up ---------- */
+function charHtml() {
+  return S.act.dress.done.reduce((h, k) =>
+    h.replace(`class="gear" data-gear="${k}"`, `class="gear on" data-gear="${k}"`), CHAR);
+}
+
+/* ---------- paparan permainan ---------- */
+function gameHtml(id) {
+  if (id === 'dress') return gameDress();
+  if (id === 'tangkap') return gameTangkap();
+  if (id === 'lesen') return gameLesen();
+  if (id === 'sail') return gameSail();
+  return '';
+}
+function refreshGame() {
+  const box = $('.modal-box'), b = $('#modalBody');
+  if (!b || !b.querySelector('.game')) return;
+  const st = box ? box.scrollTop : 0;
+  b.innerHTML = gameHtml(S.game);
+  if (box) box.scrollTop = st;
+}
+function openGame(id) {
+  S.game = id;
+  closeDrawer();
+  openModal(gameHtml(id));
+}
+
+function gameDress() {
+  const done = S.act.dress.done, all = done.length === DRESS.length, guessed = S.act.dress.guess;
+  const last = done[done.length - 1];
+  const hint = all ? 'Semua kelengkapan sudah dipasang — teka identiti watak sekarang.'
+    : last ? DRESS.find(d => d.k === last).hint
+    : 'Pilih satu kelengkapan untuk dipasang pada watak.';
+  const guessPanel = all
+    ? guessed === 'PASKAL'
+      ? `<div class="reveal"><img src="assets/komando.jpg" alt="Komando PASKAL"><div><p class="eyebrow" style="margin:0">Identiti disahkan</p><h4>Pasukan Khas Laut</h4><p class="tiny muted" style="margin:0">PASKAL · Tentera Laut Diraja Malaysia</p></div></div>`
+      : `<p class="eyebrow">Semua kelengkapan lengkap</p><h4>Siapa saya?</h4>
+         <div class="guess">${['Jurutera', 'PASKAL', 'Nakhoda kapal'].map(g => `<button type="button" class="${guessed === g ? (g === 'PASKAL' ? 'ok' : 'no') : ''}" data-act="g-guess" data-g="${g}">${g}</button>`).join('')}</div>
+         ${guessed ? `<p class="feedback bad">Belum tepat. Cuba lagi — perhatikan beret dan corak pakaian.</p>` : `<p class="tiny muted" style="margin:8px 0 0">Teka identiti watak selepas semua kelengkapan dipasang.</p>`}`
+    : `<p class="tiny muted" style="margin:0">Pasang semua enam kelengkapan dahulu. Guru memakai busana sebenar di hadapan kelas.</p>
+       <p class="note-inline">Jangan sebut kerjaya sebelum busana lengkap.</p>`;
+  return `<div class="game game-dress">
+    <header class="game-head">
+      <div><p class="eyebrow">Permainan Siapa Saya · Set Induksi</p><h3>Lengkapkan busana — siapa saya?</h3></div>
+      <span class="tag">${done.length}/6 kelengkapan</span>
+    </header>
+    <div class="dress-grid">
+      <div class="dress-stage">${charHtml()}</div>
+      <div class="dress-side">
+        <div class="gear-list">
+          ${DRESS.map(d => {
+            const on = done.includes(d.k);
+            return `<button class="gear-btn${on ? ' done' : ''}" type="button" data-act="g-dress" data-k="${d.k}"${on ? ' disabled' : ''} aria-pressed="${on}">
+              <span class="g-ico"><svg viewBox="-95 -75 190 155" aria-hidden="true"><use href="#${d.ref}"/></svg></span>
+              <span class="g-label">${d.label}${on ? ' ✓' : ''}</span></button>`;
+          }).join('')}
+        </div>
+        <p class="hint" aria-live="polite">${hint}</p>
+        <div class="guess-panel">${guessPanel}</div>
+      </div>
+    </div>
+    <footer class="game-foot">
+      <button class="gbtn ghost" type="button" data-act="g-reset" data-g="dress">Ulang</button>
+      <a class="gbtn ghost" href="https://syukri2003.github.io/paskal-dress-up/" target="_blank" rel="noopener">Versi penuh ↗</a>
+      <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
+    </footer>
+  </div>`;
+}
+
+function gameTangkap() {
+  const t = S.act.tangkap;
+  const score = CASES.reduce((n, c, i) => n + (t.pick[i] === c.ok ? 1 : 0), 0);
+  const answered = t.pick.filter(Boolean).length;
+  return `<div class="game game-tangkap">
+    <header class="game-head">
+      <div><p class="eyebrow">Operasi Tangkap Pesalah Bahasa · Fasa 2</p><h3>Pilih ayat yang salah — 3 kes</h3></div>
+      <span class="tag">${score}/3 tepat</span>
+    </header>
+    <div class="case-grid">
+      ${CASES.map((c, i) => {
+        const p = t.pick[i], settled = p === c.ok;
+        return `<article class="gcase${settled ? ' good' : (p ? ' bad' : '')}">
+          <h4>Kes 0${i + 1}</h4>
+          ${['a', 'b'].map(k => {
+            const v = k.toUpperCase(), cls = p === v ? (settled ? ' ok' : ' no') : '';
+            return `<button type="button" class="opt${cls}" data-act="g-case" data-i="${i}" data-v="${v}"${settled ? ' disabled' : ''}><b>${v}</b> ${c[k]}</button>`;
+          }).join('')}
+          ${p ? (settled
+            ? `<p class="feedback good">Tepat! Ayat ${c.ok} salah — kata nafi salah <b>“${c.word}”</b>.${S.teacher ? ' ' + c.why : ''}</p>`
+            : `<p class="feedback bad">Belum tepat — cuba ayat satu lagi.</p>`) : ''}
+        </article>`;
+      }).join('')}
+    </div>
+    ${answered === 3 ? `<p class="game-done">Selesai: <b>${score}/3</b> — ${score >= 2 ? 'sasaran 2/3 tercapai ✓' : 'sasaran 2/3 belum tercapai'}</p>` : ''}
+    <footer class="game-foot">
+      <button class="gbtn ghost" type="button" data-act="g-reset" data-g="tangkap">Ulang</button>
+      <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
+    </footer>
+  </div>`;
+}
+
+function gameLesen() {
+  const l = S.act.lesen;
+  const score = LICENSE.reduce((n, it, i) => n + (l.pick[i] === it.fix ? 1 : 0), 0);
+  const answered = l.pick.filter(Boolean).length;
+  return `<div class="game game-lesen">
+    <header class="game-head">
+      <div><p class="eyebrow">Operasi Lesen Komando · Fasa 3</p><h3>Gantikan kata nafi yang salah — 4 item</h3></div>
+      <span class="tag">${score}/4 tepat</span>
+    </header>
+    <div class="lens-grid">
+      ${LICENSE.map((it, i) => {
+        const p = l.pick[i], settled = p === it.fix;
+        return `<article class="litem${settled ? ' good' : (p ? ' bad' : '')}">
+          <p class="lq"><b>${i + 1}.</b> ${it.s}</p>
+          <div class="lbtns">
+            ${['bukan', 'tidak'].map(v => `<button type="button" class="lbtn${p === v ? (settled ? ' ok' : ' no') : ''}" data-act="g-lesen" data-i="${i}" data-v="${v}"${settled ? ' disabled' : ''}>${v}</button>`).join('')}
+          </div>
+          ${p ? (settled
+            ? `<p class="feedback good">Tepat! ${S.teacher ? it.why : 'Kata nafi sepadan dengan jenis frasa.'}</p>`
+            : `<p class="feedback bad">Belum tepat — cuba satu lagi.</p>`) : ''}
+        </article>`;
+      }).join('')}
+    </div>
+    ${answered === 4 ? `<p class="game-done">Selesai: <b>${score}/4</b> — ${score >= 3 ? 'sasaran 3/4 tercapai ✓' : 'sasaran 3/4 belum tercapai'}</p>` : ''}
+    <footer class="game-foot">
+      <button class="gbtn ghost" type="button" data-act="g-reset" data-g="lesen">Ulang</button>
+      <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
+    </footer>
+  </div>`;
+}
+
+function sailMap() {
+  const s = S.act.sail;
+  const cur = Math.min(s.q, SAIL.length - 1);
+  return `<div class="sail-map" style="background-image:url(assets/peta-pelayaran.jpg)" role="img" aria-label="Peta pelayaran empat pos">
+    <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${SAIL.map(p => `${p.x} ${p.y}`).join(' L')}"/></svg>
+    ${SAIL.map((p, i) => `<span class="port${i < s.q ? ' done' : ''}${i === s.q && s.q < SAIL.length ? ' cur' : ''}" style="left:${p.x}%;top:${p.y}%"><i>${i + 1}</i><b>${p.port}</b></span>`).join('')}
+    ${s.q < SAIL.length ? `<span class="ship" style="left:${SAIL[cur].x}%;top:${SAIL[cur].y}%" aria-hidden="true">${shipSvg}</span>` : ''}
+  </div>`;
+}
+function scoreboard() {
+  const s = S.act.sail;
+  return `<span class="scoreboard"><span class="sb alfa">Alfa <b>${s.alfa}</b></span><span class="sb bravo">Bravo <b>${s.bravo}</b></span></span>`;
+}
+function gameSail() {
+  const s = S.act.sail;
+  if (s.q >= SAIL.length) {
+    const total = s.alfa + s.bravo;
+    return `<div class="game game-sail">
+      <header class="game-head">
+        <div><p class="eyebrow">Pelayaran Kata Nafi · Fasa Penilaian</p><h3>Semua pos dilawati</h3></div>
+        ${scoreboard()}
+      </header>
+      <div class="sail-done">
+        ${sailMap()}
+        <div class="sail-sum">
+          <p class="eyebrow">Keputusan</p>
+          <p class="bigscore"><b>${total}</b>/4 jawapan tepat</p>
+          <ul class="recap">${SAIL.map((it, i) => `<li class="${s.ans[i] ? 'ok' : 'no'}"><b>Pos ${i + 1} · ${it.port}</b>“${it.fix}” — ${it.why}</li>`).join('')}</ul>
+          <p class="feedback ${total >= 3 ? 'good' : 'bad'}">${total >= 3 ? 'Sasaran 3/4 tercapai ✓' : 'Sasaran 3/4 belum tercapai — ulang pelayaran.'}</p>
+        </div>
+      </div>
+      <footer class="game-foot">
+        <button class="gbtn ghost" type="button" data-act="g-reset" data-g="sail">Ulang pelayaran</button>
+        <a class="gbtn ghost" href="https://syukri2003.github.io/Pelayaran-Kata-Nafi-/" target="_blank" rel="noopener">Versi penuh ↗</a>
+        <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
+      </footer>
+    </div>`;
+  }
+  const it = SAIL[s.q], team = s.q % 2 === 0 ? 'Alfa' : 'Bravo';
+  return `<div class="game game-sail">
+    <header class="game-head">
+      <div><p class="eyebrow">Pelayaran Kata Nafi · Fasa Penilaian</p><h3>Pos ${s.q + 1} / 4 — ${it.port}</h3></div>
+      <div class="game-meta"><span class="tag">Giliran ${team}</span>${scoreboard()}</div>
+    </header>
+    <div class="sail-grid">
+      ${sailMap()}
+      <div class="sail-q">
+        <p class="eyebrow">Kata nafi salah — gantikan</p>
+        <p class="quote">${it.s}</p>
+        <div class="opts2">
+          ${['bukan', 'tidak'].map(v => `<button type="button" class="obtn${s.pick === v ? (v === it.fix ? ' ok' : ' no') : ''}" data-act="g-sail" data-v="${v}"${s.pick ? ' disabled' : ''}>${v}</button>`).join('')}
+        </div>
+        ${s.pick
+          ? `<p class="feedback ${s.pick === it.fix ? 'good' : 'bad'}">${s.pick === it.fix ? `Tepat! “${it.fix}” — ${it.why}` : `Jawapan betul: “${it.fix}” — ${it.why}`}</p>
+             <button class="gbtn" type="button" data-act="g-sail-next">${s.q === SAIL.length - 1 ? 'Lihat keputusan →' : 'Pos seterusnya →'}</button>`
+          : `<p class="tiny muted" style="margin:0">Bincang dalam skuadron, sebut kata nafi pengganti dan jenis frasa sebelum menjawab.</p>`}
+      </div>
+    </div>
+    <footer class="game-foot">
+      <button class="gbtn ghost" type="button" data-act="g-reset" data-g="sail">Ulang pelayaran</button>
+      <a class="gbtn ghost" href="https://syukri2003.github.io/Pelayaran-Kata-Nafi-/" target="_blank" rel="noopener">Versi penuh ↗</a>
+      <button class="gbtn" type="button" data-act="close-modal">Tutup</button>
+    </footer>
+  </div>`;
+}
+
+/* ---------- konfeti ---------- */
+function burst(target) {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = target && target.getBoundingClientRect ? target.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const host = document.createElement('div');
+  host.className = 'burst';
+  host.setAttribute('aria-hidden', 'true');
+  const cols = ['#ffd21e', '#22a3e6', '#10b489', '#7c4dff', '#ff6fa5', '#ffffff'];
+  for (let i = 0; i < 26; i++) {
+    const sp = document.createElement('i');
+    const ang = (Math.PI * 2 * i) / 26 + Math.random() * 0.4;
+    const d = 70 + Math.random() * 110;
+    sp.style.cssText = `left:${cx}px;top:${cy}px;background:${cols[i % cols.length]};--dx:${(Math.cos(ang) * d).toFixed(0)}px;--dy:${(Math.sin(ang) * d - 30).toFixed(0)}px;--rot:${Math.round(Math.random() * 720 - 360)}deg`;
+    host.appendChild(sp);
+  }
+  document.body.appendChild(host);
+  setTimeout(() => host.remove(), 1100);
+}
+
 /* ---------- tindakan ---------- */
 document.addEventListener('click', e => {
   const dot = e.target.closest('#dots i');
@@ -402,6 +738,60 @@ document.addEventListener('click', e => {
     const k = SLIDES.findIndex(x => x.sec === el.dataset.sec);
     if (k >= 0) { closeDrawer(); go(k); }
     return;
+  }
+  if (act === 'g') { openGame(el.dataset.g); return; }
+  if (act === 'g-dress') {
+    if (!S.act.dress.done.includes(el.dataset.k)) {
+      S.act.dress.done.push(el.dataset.k); save();
+      if (S.act.dress.done.length === DRESS.length) toast('Semua kelengkapan lengkap — teka identiti sekarang!');
+      refreshGame();
+    }
+    return;
+  }
+  if (act === 'g-guess') {
+    S.act.dress.guess = el.dataset.g; save();
+    if (el.dataset.g === 'PASKAL') { burst(el); toast('Betul! Pasukan Khas Laut (PASKAL).'); }
+    refreshGame(); return;
+  }
+  if (act === 'g-case') {
+    const i = +el.dataset.i, v = el.dataset.v, c = CASES[i];
+    if (S.act.tangkap.pick[i] === c.ok) return;
+    S.act.tangkap.pick[i] = v; save();
+    if (v === c.ok) { burst(el); toast(`Kes ${i + 1}: tepat — ayat ${c.ok} salah.`); }
+    refreshGame(); return;
+  }
+  if (act === 'g-lesen') {
+    const i = +el.dataset.i, v = el.dataset.v, it = LICENSE[i];
+    if (S.act.lesen.pick[i] === it.fix) return;
+    S.act.lesen.pick[i] = v; save();
+    if (v === it.fix) { burst(el); toast(`Item ${i + 1}: tepat — “${it.fix}”.`); }
+    refreshGame(); return;
+  }
+  if (act === 'g-sail') {
+    const sail = S.act.sail;
+    if (sail.pick) return;
+    const it = SAIL[sail.q], v = el.dataset.v, ok = v === it.fix;
+    sail.pick = v; sail.ans.push(ok);
+    if (ok) { if (sail.q % 2 === 0) sail.alfa++; else sail.bravo++; burst(el); toast(`Tepat — “${it.fix}”.`); }
+    else toast(`Belum tepat — jawapan: “${it.fix}”.`);
+    save(); refreshGame(); return;
+  }
+  if (act === 'g-sail-next') {
+    const sail = S.act.sail;
+    if (sail.q < SAIL.length) { sail.q++; sail.pick = null; save(); refreshGame(); }
+    return;
+  }
+  if (act === 'g-reset') {
+    const g = el.dataset.g;
+    if (g === 'dress') S.act.dress = { done: [], guess: null };
+    if (g === 'tangkap') S.act.tangkap = { pick: [null, null, null] };
+    if (g === 'lesen') S.act.lesen = { pick: [null, null, null, null] };
+    if (g === 'sail') S.act.sail = { q: 0, pick: null, ans: [], alfa: 0, bravo: 0 };
+    save(); refreshGame(); toast('Permainan diset semula'); return;
+  }
+  if (act === 'clue') {
+    const k = +el.dataset.k;
+    S.clue = S.clue === k ? -1 : k; save(); render(); return;
   }
   if (act === 'teacher') { toggleTeacher(); return; }
   if (act === 'full') { toggleFull(); return; }
